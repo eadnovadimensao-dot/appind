@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . "/../../config/database.php";
 require_once __DIR__ . "/../../includes/auth.php";
+require_once __DIR__ . "/../../includes/cells.php";
 auth_check();
 $db       = db();
 $churchId = current_church_id();
@@ -47,8 +48,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($errors)) {
         $stmt = $db->prepare("
             INSERT INTO cell_reports
-              (cell_id, church_id, report_date, total_present, visitors, offering, subject, description, prayer_requests, happened, no_meeting_reason)
-            VALUES (:cell_id,:church_id,:date,:present,:visitors,:offering,:subject,:description,:prayers,:happened,:reason)
+              (cell_id, church_id, report_date, total_present, visitors, offering, subject, description, prayer_requests, happened, no_meeting_reason, created_by)
+            VALUES (:cell_id,:church_id,:date,:present,:visitors,:offering,:subject,:description,:prayers,:happened,:reason,:created_by)
         ");
         $stmt->execute([
             ':cell_id'     => $cellId,
@@ -62,6 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ':prayers'     => $prayers ?: null,
             ':happened'    => $happened ? 1 : 0,
             ':reason'      => $happened ? null : $reason,
+            ':created_by'  => auth_member_id(),
         ]);
         $reportId = $db->lastInsertId();
 
@@ -72,6 +74,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $sp->execute([$reportId, (int)$mid]);
             }
         }
+
+        notify_cell_supervisors_of_report(
+            $db, $cell, (int)$reportId, $date, $happened,
+            [
+                'total_present'      => $present,
+                'visitors'           => $visitors,
+                'subject'            => $subject ?? null,
+                'no_meeting_reason'  => $happened ? null : $reason,
+            ],
+            $_SESSION['user']['name'] ?? 'Alguém',
+            auth_member_id()
+        );
 
         header('Location: /pages/cells/view.php?id=' . $cellId . '&reported=1');
         exit;
