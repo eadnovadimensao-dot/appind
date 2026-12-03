@@ -127,6 +127,14 @@ try {
 } catch (\Throwable $e) {
     error_log('cron expirar ND News: ' . $e->getMessage());
 }
+// 4h) Convite em massa: cria usuário + manda WhatsApp pros próximos membros
+// elegíveis (30/dia) e reenvia pra quem deixou o convite vencer sem ativar
+try {
+    require_once __DIR__ . '/includes/bulk_invite.php';
+    queue_bulk_member_invites($db);
+} catch (\Throwable $e) {
+    error_log('cron convite em massa: ' . $e->getMessage());
+}
 // 5) Backup diário do banco (a partir das 3h, uma vez por dia)
 try {
     require_once __DIR__ . '/includes/backup.php';
