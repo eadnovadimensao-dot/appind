@@ -307,6 +307,13 @@ tbody tr:hover td { background: #fafafa; }
   display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
 }
 .chart-note { font-size: 13px; color: var(--text-muted); font-style: italic; }
+.chart-callout {
+  display: flex; align-items: flex-start; gap: 8px;
+  background: #FAEEDA; color: #854F0B;
+  border-left: 3px solid var(--amber);
+  border-radius: 6px; padding: 9px 13px; margin: 10px 0;
+  font-family: 'Noto Sans', sans-serif; font-size: 13px; font-weight: 600;
+}
 
 /* ── Barra de rolagem automática (fixa no rodapé) ── */
 .autoscroll-bar {

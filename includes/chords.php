@@ -14,9 +14,17 @@
  *    nota: Toda banda, dinâmica média
  *    G              Bm
  *    És a vida,    és o amor
+ *    atenção: troca pro tom de Ré aqui
+ *    D              A
+ *    ...
  *
  *    [Refrão (2x)]
  *    ...
+ *
+ * "nota:" descreve a seção inteira e some pro topo, ao lado do nome da
+ * seção. "atenção:" chama atenção pra um ponto específico e fica onde foi
+ * digitada, como um aviso destacado no meio da cifra (troca de tom, pausa,
+ * entrada de instrumento etc.) — pode aparecer quantas vezes precisar.
  *
  * render_chord_chart() detecta automaticamente qual dos dois foi usado
  * (se tem alguma linha "[Seção]" sozinha, é o formato 2) e cai pro
@@ -280,10 +288,6 @@ function render_chord_chart(string $text): string {
     $html .= '</div>';
 
     foreach ($sections as $i => $sec) {
-        $bodyLines = [];
-        foreach ($sec['body'] as $line) {
-            $bodyLines[] = is_chord_line($line) ? render_chord_line($line) : htmlspecialchars($line);
-        }
         $html .= '<div id="chart-sec-' . $i . '" class="chart-section" style="scroll-margin-top:16px">';
         $html .= '<div class="chart-section-header">';
         $html .= '<span class="badge ' . chart_section_color($sec['title']) . '">' . htmlspecialchars($sec['title']);
@@ -293,7 +297,25 @@ function render_chord_chart(string $text): string {
             $html .= '<span class="chart-note">' . nl2br(htmlspecialchars($sec['note'])) . '</span>';
         }
         $html .= '</div>';
-        $html .= '<div class="chord-sheet">' . implode("\n", $bodyLines) . '</div>';
+
+        // "atenção:" no meio do corpo vira um aviso destacado (fora do bloco
+        // monoespaçado da cifra), no ponto exato em que foi digitado — ao
+        // contrário de "nota:", que só descreve a seção inteira lá no topo.
+        $codeLines = [];
+        foreach ($sec['body'] as $line) {
+            if (preg_match('/^\s*(aten[cç][aã]o)\s*:\s*(.+)$/iu', $line, $am)) {
+                if ($codeLines) {
+                    $html .= '<div class="chord-sheet">' . implode("\n", $codeLines) . '</div>';
+                    $codeLines = [];
+                }
+                $html .= '<div class="chart-callout">⚠️ ' . htmlspecialchars(trim($am[2])) . '</div>';
+                continue;
+            }
+            $codeLines[] = is_chord_line($line) ? render_chord_line($line) : htmlspecialchars($line);
+        }
+        if ($codeLines) {
+            $html .= '<div class="chord-sheet">' . implode("\n", $codeLines) . '</div>';
+        }
         $html .= '</div>';
     }
 
