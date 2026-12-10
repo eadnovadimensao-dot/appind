@@ -241,16 +241,13 @@ require_once __DIR__ . '/../../includes/layout.php';
           <summary style="cursor:pointer;color:var(--accent)">Quer organizar em seções (Intro, Verso, Refrão…)? Veja como</summary>
           <div style="margin-top:6px;background:#fafafa;border-radius:6px;padding:10px;font-family:'Courier New',monospace;white-space:pre-wrap">[Verso]
 nota: Toda banda, dinâmica média
-G              Bm
+G              Bm   {troca pro tom de Ré aqui}
 És a vida,    és o amor
-atenção: troca pro tom de Ré aqui
-D              A
-Grande     é o Senhor
 
 [Refrão (2x)]
 G         Bm        A
 Grande     é o Senhor</div>
-          <p style="margin-top:6px">Acorde numa linha sozinha, letra embaixo. O "(2x)" no título é opcional (repetição). "nota:" é opcional, pra observação de dinâmica/instrumentação, e aparece ao lado do nome da seção. "atenção:" pode ser usada quantas vezes precisar, no meio da cifra, e vira um aviso destacado bem no ponto em que foi digitada (troca de tom, pausa, entrada de instrumento etc.). O mapa no topo é montado sozinho, na ordem das seções.</p>
+          <p style="margin-top:6px">Acorde numa linha sozinha, letra embaixo. O "(2x)" no título é opcional (repetição). "nota:" é opcional, pra observação de dinâmica/instrumentação, e aparece ao lado do nome da seção. Já "{texto entre chaves}" vira uma tag pequena colada exatamente onde foi digitada (separada por um espaço do acorde vizinho) — pra chamar atenção pra um ponto específico (troca de tom, pausa, entrada de instrumento etc.) sem misturar com o resto da linha. O mapa no topo é montado sozinho, na ordem das seções.</p>
         </details>
       </div>
     </div>

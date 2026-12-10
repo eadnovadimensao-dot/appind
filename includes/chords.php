@@ -12,19 +12,20 @@
  *
  *    [Verso]
  *    nota: Toda banda, dinâmica média
- *    G              Bm
+ *    G              Bm   {troca pro tom de Ré aqui}
  *    És a vida,    és o amor
- *    atenção: troca pro tom de Ré aqui
- *    D              A
- *    ...
  *
  *    [Refrão (2x)]
  *    ...
  *
  * "nota:" descreve a seção inteira e some pro topo, ao lado do nome da
- * seção. "atenção:" chama atenção pra um ponto específico e fica onde foi
- * digitada, como um aviso destacado no meio da cifra (troca de tom, pausa,
- * entrada de instrumento etc.) — pode aparecer quantas vezes precisar.
+ * seção. "{texto}" (chaves) é uma tag pequena colada exatamente onde foi
+ * digitada, grudada no acorde/palavra ao lado — pra chamar atenção pra um
+ * ponto específico (troca de tom, pausa, entrada de instrumento etc.) sem
+ * precisar adivinhar a que linha ela se refere. Separar por um espaço do
+ * acorde vizinho (senão os dois colam num token só e a linha deixa de ser
+ * reconhecida como linha de acorde). Pode aparecer quantas vezes precisar,
+ * em qualquer linha.
  *
  * render_chord_chart() detecta automaticamente qual dos dois foi usado
  * (se tem alguma linha "[Seção]" sozinha, é o formato 2) e cai pro
@@ -161,11 +162,13 @@ function chart_strip_invisible(string $text): string {
 }
 
 function render_chord_sheet(string $text): string {
+    [$stripped, $tags] = chart_extract_tags(chart_strip_invisible($text));
     // Sem nl2br() aqui — o CSS do .chord-sheet usa white-space:pre-wrap,
     // que já preserva as quebras de linha originais. Usar os dois juntos
     // duplicava as quebras (uma do <br>, outra do \n preservado).
-    $escaped = htmlspecialchars(chart_strip_invisible($text));
-    return preg_replace('/\[([^\[\]]+)\]/', '<span class="chord">$1</span>', $escaped);
+    $escaped = htmlspecialchars($stripped);
+    $rendered = preg_replace('/\[([^\[\]]+)\]/', '<span class="chord">$1</span>', $escaped);
+    return chart_render_tags_back($rendered, $tags);
 }
 
 /** Um "token" isolado parece acorde? (G, Bm7, Gadd9, Asus4, D/F#…) */
@@ -184,11 +187,45 @@ function chord_token_is_single_note(string $token): bool {
     return (bool)preg_match('/^\(([A-G][#b]?)\)$/', $token);
 }
 
+/**
+ * Marcador de tag ({texto}) já extraída da linha — formato interno, nunca
+ * aparece puro na tela (chart_extract_tags() troca pelo HTML de verdade
+ * depois de decidir se a linha é "de acorde" ou texto comum). Usa \x01,
+ * que não ocorre em texto digitado por gente, pra nunca colidir.
+ */
+function chart_tag_placeholder(int $i): string {
+    return "\x01{$i}\x01";
+}
+
+/**
+ * Tira toda "{texto}" da linha (tag pequena de destaque, colada onde a
+ * pessoa escolher — ex: "G   {troca de tom aqui}"), guardando o conteúdo
+ * à parte. Devolve [linha sem as tags (com um marcador no lugar), textos
+ * das tags]. Precisa rodar ANTES de decidir se a linha é de acorde ou
+ * texto comum, senão "{troca de tom aqui}" quebraria a detecção.
+ */
+function chart_extract_tags(string $line): array {
+    $tags = [];
+    $stripped = preg_replace_callback('/\{([^{}]+)\}/', function ($m) use (&$tags) {
+        $tags[] = trim($m[1]);
+        return chart_tag_placeholder(count($tags) - 1);
+    }, $line);
+    return [$stripped, $tags];
+}
+
+/** Troca os marcadores de volta pelo HTML da tag, já com o texto renderizado. */
+function chart_render_tags_back(string $rendered, array $tags): string {
+    return preg_replace_callback('/\x01(\d+)\x01/', function ($m) use ($tags) {
+        return '<span class="chart-tag">' . htmlspecialchars($tags[(int)$m[1]]) . '</span>';
+    }, $rendered);
+}
+
 /** A linha inteira é só acordes/notas isoladas (com espaço entre eles)? */
 function is_chord_line(string $line): bool {
     $trimmed = trim($line);
     if ($trimmed === '') return false;
     foreach (preg_split('/\s+/', $trimmed) as $token) {
+        if (preg_match('/^\x01\d+\x01$/', $token)) continue; // marcador de tag não atrapalha
         if (!chord_token_looks_like_chord($token) && !chord_token_is_single_note($token)) return false;
     }
     return true;
@@ -203,6 +240,7 @@ function is_chord_line(string $line): bool {
  */
 function render_chord_line(string $line): string {
     return preg_replace_callback('/\S+/', function ($m) {
+        if (preg_match('/^\x01\d+\x01$/', $m[0])) return $m[0]; // marcador de tag, troca depois
         if (preg_match('/^\(([A-G][#b]?)\)$/', $m[0], $nm)) {
             return '<span class="chord chord-note">' . htmlspecialchars($nm[1]) . '</span>';
         }
@@ -298,24 +336,13 @@ function render_chord_chart(string $text): string {
         }
         $html .= '</div>';
 
-        // "atenção:" no meio do corpo vira um aviso destacado (fora do bloco
-        // monoespaçado da cifra), no ponto exato em que foi digitado — ao
-        // contrário de "nota:", que só descreve a seção inteira lá no topo.
-        $codeLines = [];
+        $bodyLines = [];
         foreach ($sec['body'] as $line) {
-            if (preg_match('/^\s*(aten[cç][aã]o)\s*:\s*(.+)$/iu', $line, $am)) {
-                if ($codeLines) {
-                    $html .= '<div class="chord-sheet">' . implode("\n", $codeLines) . '</div>';
-                    $codeLines = [];
-                }
-                $html .= '<div class="chart-callout">⚠️ ' . htmlspecialchars(trim($am[2])) . '</div>';
-                continue;
-            }
-            $codeLines[] = is_chord_line($line) ? render_chord_line($line) : htmlspecialchars($line);
+            [$stripped, $tags] = chart_extract_tags($line);
+            $rendered = is_chord_line($stripped) ? render_chord_line($stripped) : htmlspecialchars($stripped);
+            $bodyLines[] = $tags ? chart_render_tags_back($rendered, $tags) : $rendered;
         }
-        if ($codeLines) {
-            $html .= '<div class="chord-sheet">' . implode("\n", $codeLines) . '</div>';
-        }
+        $html .= '<div class="chord-sheet">' . implode("\n", $bodyLines) . '</div>';
         $html .= '</div>';
     }
 
