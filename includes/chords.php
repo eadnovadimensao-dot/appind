@@ -171,9 +171,14 @@ function render_chord_sheet(string $text): string {
     return chart_render_tags_back($rendered, $tags);
 }
 
-/** Um "token" isolado parece acorde? (G, Bm7, Gadd9, Asus4, D/F#…) */
+/**
+ * Um "token" isolado parece acorde? (G, Bm7, Gadd9, Asus4, D/F#, E7(4/9)…)
+ * O grupo "(\([#b0-9\/]+\))?" cobre tensão adicionada entre parênteses
+ * (E7(4/9), Bm7(b5), G7(9)) — sem ele, esses tokens quebravam a linha
+ * inteira pra texto comum (não ficava em negrito).
+ */
 function chord_token_looks_like_chord(string $token): bool {
-    return (bool)preg_match('/^[A-G][#b]?[a-zA-Z0-9]*(\/[A-G][#b]?)?$/', $token);
+    return (bool)preg_match('/^[A-G][#b]?[a-zA-Z0-9]*(\([#b0-9\/]+\))?(\/[A-G][#b]?)?$/', $token);
 }
 
 /**
