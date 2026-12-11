@@ -172,13 +172,16 @@ function render_chord_sheet(string $text): string {
 }
 
 /**
- * Um "token" isolado parece acorde? (G, Bm7, Gadd9, Asus4, D/F#, E7(4/9)…)
+ * Um "token" isolado parece acorde? (G, Bm7, Gadd9, Asus4, D/F#, E7(4/9), Abº/B…)
  * O grupo "(\([#b0-9\/]+\))?" cobre tensão adicionada entre parênteses
- * (E7(4/9), Bm7(b5), G7(9)) — sem ele, esses tokens quebravam a linha
- * inteira pra texto comum (não ficava em negrito).
+ * (E7(4/9), Bm7(b5), G7(9)); "º"/"°" cobre acorde diminuto (Bº, Abº/B) —
+ * sem isso, um único token com esses caracteres quebrava a linha inteira
+ * pra texto comum (não ficava em negrito). Precisa do modificador "u"
+ * (unicode) pra classe de caracteres reconhecer "º"/"°" como um só ponto
+ * de código, já que ocupam mais de 1 byte em UTF-8.
  */
 function chord_token_looks_like_chord(string $token): bool {
-    return (bool)preg_match('/^[A-G][#b]?[a-zA-Z0-9]*(\([#b0-9\/]+\))?(\/[A-G][#b]?)?$/', $token);
+    return (bool)preg_match('/^[A-G][#b]?[a-zA-Z0-9º°]*(\([#b0-9\/]+\))?(\/[A-G][#b]?)?$/u', $token);
 }
 
 /**
