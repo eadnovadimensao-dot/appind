@@ -374,26 +374,23 @@ Grande     é o Senhor</div>
                   </div>
                 </div>
               </div>
+              <?php
+                // Um botão só de abrir: cifra escrita aqui dentro é a prioridade (fica no app,
+                // com transposição/metrônomo); senão vai pro arquivo, link de referência ou
+                // link de materiais, na ordem que fizer mais sentido pra esse material.
+                $openUrl = $r['chord_sheet_text']
+                    ? '/pages/ministries/resource_chords.php?id=' . $r['id']
+                    : ($r['file_path'] ?: ($r['external_url'] ?: $r['materials_url']));
+                $openInternal = (bool)$r['chord_sheet_text'];
+              ?>
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex-shrink:0">
-                <?php if ($r['chord_sheet_text']): ?>
-                  <a href="/pages/ministries/resource_chords.php?id=<?= $r['id'] ?>"
-                     class="btn btn-primary" style="font-size:12px;padding:5px 12px">📝 Ver cifra</a>
-                <?php endif; ?>
-                <?php if ($r['external_url']): ?>
-                  <a href="<?= htmlspecialchars($r['external_url']) ?>" target="_blank" rel="noopener"
-                     class="btn btn-secondary" style="font-size:12px;padding:5px 12px"><?= $r['type'] === 'song' ? '▶ Referência' : '🔗 Abrir' ?></a>
-                <?php endif; ?>
-                <?php if ($r['materials_url']): ?>
-                  <a href="<?= htmlspecialchars($r['materials_url']) ?>" target="_blank" rel="noopener"
-                     class="btn btn-secondary" style="font-size:12px;padding:5px 12px">📁 Materiais</a>
-                <?php endif; ?>
-                <?php if ($r['file_path']): ?>
-                  <a href="<?= htmlspecialchars($r['file_path']) ?>" target="_blank" rel="noopener"
-                     class="btn btn-secondary" style="font-size:12px;padding:5px 12px">⬇ Baixar</a>
+                <?php if ($openUrl): ?>
+                  <a href="<?= htmlspecialchars($openUrl) ?>" <?= $openInternal ? '' : 'target="_blank" rel="noopener" ' ?>
+                     class="btn btn-primary" style="font-size:12px;padding:5px 12px">Abrir</a>
                 <?php endif; ?>
                 <?php if ($canManage): ?>
                   <a href="/pages/ministries/resource_edit.php?id=<?= $r['id'] ?>"
-                     title="Editar" style="font-size:14px;color:var(--text-muted);text-decoration:none">✎</a>
+                     class="btn btn-secondary" style="font-size:12px;padding:5px 12px">Editar</a>
                   <a href="/pages/ministries/resource_delete.php?id=<?= $r['id'] ?>"
                      style="font-size:16px;color:var(--text-muted);text-decoration:none"
                      data-confirm="Remover <?= htmlspecialchars($r['title']) ?>?">×</a>

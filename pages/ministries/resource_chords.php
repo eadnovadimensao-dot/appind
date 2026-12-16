@@ -38,9 +38,17 @@ require_once __DIR__ . '/../../includes/layout.php';
 
 <div class="card">
   <h1 style="font-size:18px;font-weight:600;margin-bottom:4px"><?= htmlspecialchars($res['title']) ?></h1>
-  <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap">
+  <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
     <?php if ($res['capo']): ?><span class="badge badge-gray">Capo <?= (int)$res['capo'] ?></span><?php endif; ?>
     <?php if ($res['bpm']): ?><span class="badge badge-gray"><?= (int)$res['bpm'] ?> BPM</span><?php endif; ?>
+    <?php if ($res['external_url']): ?>
+      <a href="<?= htmlspecialchars($res['external_url']) ?>" target="_blank" rel="noopener"
+         class="btn btn-secondary" style="font-size:12px;padding:5px 12px">▶ Referência</a>
+    <?php endif; ?>
+    <?php if ($res['materials_url']): ?>
+      <a href="<?= htmlspecialchars($res['materials_url']) ?>" target="_blank" rel="noopener"
+         class="btn btn-secondary" style="font-size:12px;padding:5px 12px">📁 Materiais</a>
+    <?php endif; ?>
   </div>
   <?php if ($res['theme_main'] || $res['theme_secondary'] || $res['central_message']): ?>
     <div style="background:var(--content-bg);border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:12px">
