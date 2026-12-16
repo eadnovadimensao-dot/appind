@@ -442,14 +442,9 @@ tbody tr:hover td { background: #fafafa; }
 .autoscroll-bar .metronome-float.playing:hover { background: var(--red); }
 .autoscroll-bar .metronome-float.visible { display: flex; }
 
-/* ── Grid de materiais/repertório — 1 coluna no mobile, várias no desktop ── */
-.resource-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px;
-}
-.resource-item {
-  background: var(--card-bg); border-radius: var(--card-radius); box-shadow: var(--card-shadow);
-  padding: 14px 16px; display: flex; flex-direction: column;
-}
+/* ── Lista de materiais/repertório — linhas finas dentro de um card só, não um grid de cards ── */
+.resource-item:hover { background: var(--content-bg); }
+.resource-item:last-child { border-bottom: none; }
 .theme-chip {
   font-size: 11px; color: var(--text-muted); background: var(--content-bg); border: none;
   border-radius: 20px; padding: 2px 9px; cursor: pointer; font-family: inherit;

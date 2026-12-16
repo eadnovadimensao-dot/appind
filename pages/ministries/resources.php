@@ -309,30 +309,30 @@ Grande     é o Senhor</div>
     <input type="text" id="resource-search" class="form-control" placeholder="🔎 Buscar por título ou tema (ex: comunhão, entrega, gratidão…)">
   </div>
   <p id="resource-search-empty" style="display:none;color:var(--text-muted);font-size:13px;margin-bottom:16px">Nenhum material encontrado pra essa busca.</p>
-  <?php foreach ($grouped as $category => $items): ?>
-    <div class="resource-category" style="margin-bottom:24px">
-      <p style="font-weight:500;font-size:14px;margin-bottom:10px"><?= htmlspecialchars($category) ?>
-        <span style="color:var(--text-muted);font-weight:400">(<?= count($items) ?>)</span>
-      </p>
-      <div class="resource-grid">
+  <div class="card" style="padding:0">
+    <?php foreach ($grouped as $category => $items): ?>
+      <div class="resource-category">
+        <div style="padding:12px 18px;border-bottom:1px solid var(--border);background:var(--content-bg)">
+          <p style="font-weight:500;font-size:13px;margin:0"><?= htmlspecialchars($category) ?>
+            <span style="color:var(--text-muted);font-weight:400">(<?= count($items) ?>)</span>
+          </p>
+        </div>
         <?php foreach ($items as $r): ?>
           <?php
             $searchBlob = trim(implode(' ', array_filter([
                 $r['title'], $r['theme_main'], $r['theme_secondary'], $r['central_message'], $r['description'],
             ])));
           ?>
-          <div class="resource-item" data-search="<?= htmlspecialchars($searchBlob) ?>">
-            <div style="display:flex;align-items:flex-start;gap:12px">
-              <div style="font-size:22px;flex-shrink:0"><?= resource_icon($r['file_name'], $r['external_url']) ?></div>
-              <div style="flex:1;min-width:0">
-                <div style="font-size:13px;font-weight:500">
-                  <?= htmlspecialchars($r['title']) ?>
-                  <?php if ($r['type'] === 'song' && !$r['known_repertoire'] && (int)$r['culto_use_count'] < SONG_NEW_USE_THRESHOLD): ?>
-                    <span class="badge badge-green" style="font-size:10px" title="Ainda não foi usada em <?= SONG_NEW_USE_THRESHOLD ?> cultos">✨ Nova</span>
-                  <?php endif; ?>
-                </div>
-                <?php if ($r['key_tone'] || $r['capo'] || $r['bpm'] || $r['time_signature'] || ($r['type'] === 'song' && ($titleCounts[mb_strtolower(trim($r['title']))] ?? 0) > 1)): ?>
-                  <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap">
+          <div class="resource-item" data-search="<?= htmlspecialchars($searchBlob) ?>" style="padding:10px 18px;border-bottom:1px solid var(--border)">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
+              <div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:220px">
+                <div style="font-size:17px;flex-shrink:0;line-height:1.4"><?= resource_icon($r['file_name'], $r['external_url']) ?></div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                    <?= htmlspecialchars($r['title']) ?>
+                    <?php if ($r['type'] === 'song' && !$r['known_repertoire'] && (int)$r['culto_use_count'] < SONG_NEW_USE_THRESHOLD): ?>
+                      <span class="badge badge-green" style="font-size:10px" title="Ainda não foi usada em <?= SONG_NEW_USE_THRESHOLD ?> cultos">✨ Nova</span>
+                    <?php endif; ?>
                     <?php if ($r['key_tone']): ?>
                       <span class="badge badge-gray" style="font-size:10px">Tom: <?= htmlspecialchars($r['key_tone']) ?></span>
                     <?php endif; ?>
@@ -350,61 +350,61 @@ Grande     é o Senhor</div>
                       <span class="badge badge-amber" style="font-size:10px" title="Existe mais de uma música com esse título nesse ministério">⚠️ duplicada</span>
                     <?php endif; ?>
                   </div>
-                <?php endif; ?>
-                <?php if ($r['description']): ?>
-                  <div style="font-size:12px;color:var(--text-muted);margin-top:2px"><?= nl2br(htmlspecialchars($r['description'])) ?></div>
-                <?php endif; ?>
-                <?php if ($r['theme_main'] || $r['theme_secondary']): ?>
-                  <div style="margin-top:4px;display:flex;align-items:center;gap:4px;flex-wrap:wrap">
-                    🏷️
-                    <?php if ($r['theme_main']): ?>
-                      <button type="button" class="theme-chip theme-chip-main" data-theme-chip="<?= htmlspecialchars($r['theme_main']) ?>"><?= htmlspecialchars($r['theme_main']) ?></button>
-                    <?php endif; ?>
-                    <?php foreach (array_filter(array_map('trim', explode(',', $r['theme_secondary'] ?? ''))) as $t): ?>
-                      <button type="button" class="theme-chip" data-theme-chip="<?= htmlspecialchars($t) ?>"><?= htmlspecialchars($t) ?></button>
-                    <?php endforeach; ?>
+                  <?php if ($r['description']): ?>
+                    <div style="font-size:11px;color:var(--text-muted);margin-top:2px"><?= nl2br(htmlspecialchars($r['description'])) ?></div>
+                  <?php endif; ?>
+                  <?php if ($r['theme_main'] || $r['theme_secondary']): ?>
+                    <div style="margin-top:3px;display:flex;align-items:center;gap:4px;flex-wrap:wrap">
+                      🏷️
+                      <?php if ($r['theme_main']): ?>
+                        <button type="button" class="theme-chip theme-chip-main" data-theme-chip="<?= htmlspecialchars($r['theme_main']) ?>"><?= htmlspecialchars($r['theme_main']) ?></button>
+                      <?php endif; ?>
+                      <?php foreach (array_filter(array_map('trim', explode(',', $r['theme_secondary'] ?? ''))) as $t): ?>
+                        <button type="button" class="theme-chip" data-theme-chip="<?= htmlspecialchars($t) ?>"><?= htmlspecialchars($t) ?></button>
+                      <?php endforeach; ?>
+                    </div>
+                  <?php endif; ?>
+                  <?php if ($r['central_message']): ?>
+                    <div style="font-size:11px;color:var(--text-muted);margin-top:2px;font-style:italic">"<?= htmlspecialchars($r['central_message']) ?>"</div>
+                  <?php endif; ?>
+                  <div style="font-size:11px;color:var(--text-muted);margin-top:3px">
+                    <?= htmlspecialchars($r['created_by_name'] ?? 'Alguém') ?> ·
+                    <?= date('d/m/Y', strtotime($r['created_at'])) ?>
+                    <?= $r['file_size'] ? ' · ' . resource_size($r['file_size']) : '' ?>
                   </div>
-                <?php endif; ?>
-                <?php if ($r['central_message']): ?>
-                  <div style="font-size:11px;color:var(--text-muted);margin-top:2px;font-style:italic">"<?= htmlspecialchars($r['central_message']) ?>"</div>
-                <?php endif; ?>
-                <div style="font-size:11px;color:var(--text-muted);margin-top:4px">
-                  <?= htmlspecialchars($r['created_by_name'] ?? 'Alguém') ?> ·
-                  <?= date('d/m/Y', strtotime($r['created_at'])) ?>
-                  <?= $r['file_size'] ? ' · ' . resource_size($r['file_size']) : '' ?>
                 </div>
               </div>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;margin-left:34px">
-              <?php if ($r['chord_sheet_text']): ?>
-                <a href="/pages/ministries/resource_chords.php?id=<?= $r['id'] ?>"
-                   class="btn btn-primary" style="font-size:12px;padding:5px 12px">📝 Ver cifra</a>
-              <?php endif; ?>
-              <?php if ($r['external_url']): ?>
-                <a href="<?= htmlspecialchars($r['external_url']) ?>" target="_blank" rel="noopener"
-                   class="btn btn-secondary" style="font-size:12px;padding:5px 12px"><?= $r['type'] === 'song' ? '▶ Referência' : '🔗 Abrir' ?></a>
-              <?php endif; ?>
-              <?php if ($r['materials_url']): ?>
-                <a href="<?= htmlspecialchars($r['materials_url']) ?>" target="_blank" rel="noopener"
-                   class="btn btn-secondary" style="font-size:12px;padding:5px 12px">📁 Materiais</a>
-              <?php endif; ?>
-              <?php if ($r['file_path']): ?>
-                <a href="<?= htmlspecialchars($r['file_path']) ?>" target="_blank" rel="noopener"
-                   class="btn btn-secondary" style="font-size:12px;padding:5px 12px">⬇ Baixar</a>
-              <?php endif; ?>
-              <?php if ($canManage): ?>
-                <a href="/pages/ministries/resource_edit.php?id=<?= $r['id'] ?>"
-                   title="Editar" style="font-size:14px;color:var(--text-muted);text-decoration:none">✎</a>
-                <a href="/pages/ministries/resource_delete.php?id=<?= $r['id'] ?>"
-                   style="font-size:16px;color:var(--text-muted);text-decoration:none"
-                   data-confirm="Remover <?= htmlspecialchars($r['title']) ?>?">×</a>
-              <?php endif; ?>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex-shrink:0">
+                <?php if ($r['chord_sheet_text']): ?>
+                  <a href="/pages/ministries/resource_chords.php?id=<?= $r['id'] ?>"
+                     class="btn btn-primary" style="font-size:12px;padding:5px 12px">📝 Ver cifra</a>
+                <?php endif; ?>
+                <?php if ($r['external_url']): ?>
+                  <a href="<?= htmlspecialchars($r['external_url']) ?>" target="_blank" rel="noopener"
+                     class="btn btn-secondary" style="font-size:12px;padding:5px 12px"><?= $r['type'] === 'song' ? '▶ Referência' : '🔗 Abrir' ?></a>
+                <?php endif; ?>
+                <?php if ($r['materials_url']): ?>
+                  <a href="<?= htmlspecialchars($r['materials_url']) ?>" target="_blank" rel="noopener"
+                     class="btn btn-secondary" style="font-size:12px;padding:5px 12px">📁 Materiais</a>
+                <?php endif; ?>
+                <?php if ($r['file_path']): ?>
+                  <a href="<?= htmlspecialchars($r['file_path']) ?>" target="_blank" rel="noopener"
+                     class="btn btn-secondary" style="font-size:12px;padding:5px 12px">⬇ Baixar</a>
+                <?php endif; ?>
+                <?php if ($canManage): ?>
+                  <a href="/pages/ministries/resource_edit.php?id=<?= $r['id'] ?>"
+                     title="Editar" style="font-size:14px;color:var(--text-muted);text-decoration:none">✎</a>
+                  <a href="/pages/ministries/resource_delete.php?id=<?= $r['id'] ?>"
+                     style="font-size:16px;color:var(--text-muted);text-decoration:none"
+                     data-confirm="Remover <?= htmlspecialchars($r['title']) ?>?">×</a>
+                <?php endif; ?>
+              </div>
             </div>
           </div>
         <?php endforeach; ?>
       </div>
-    </div>
-  <?php endforeach; ?>
+    <?php endforeach; ?>
+  </div>
 <?php endif; ?>
 
 <?php
