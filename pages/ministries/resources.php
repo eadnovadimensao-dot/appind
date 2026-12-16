@@ -333,6 +333,9 @@ Grande     é o Senhor</div>
                     <?php if ($r['type'] === 'song' && !$r['known_repertoire'] && (int)$r['culto_use_count'] < SONG_NEW_USE_THRESHOLD): ?>
                       <span class="badge badge-green" style="font-size:10px" title="Ainda não foi usada em <?= SONG_NEW_USE_THRESHOLD ?> cultos">✨ Nova</span>
                     <?php endif; ?>
+                    <?php if ($r['type'] === 'song' && !$r['chord_sheet_text']): ?>
+                      <span class="badge badge-amber" style="font-size:10px" title="Essa música ainda não tem cifra cadastrada aqui">🎸 sem cifra</span>
+                    <?php endif; ?>
                     <?php if ($r['key_tone']): ?>
                       <span class="badge badge-gray" style="font-size:10px">Tom: <?= htmlspecialchars($r['key_tone']) ?></span>
                     <?php endif; ?>
