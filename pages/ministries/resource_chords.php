@@ -43,7 +43,10 @@ require_once __DIR__ . '/../../includes/layout.php';
     <?php if ($res['bpm']): ?><span class="badge badge-gray"><?= (int)$res['bpm'] ?> BPM</span><?php endif; ?>
     <?php if ($res['external_url']): ?>
       <a href="<?= htmlspecialchars($res['external_url']) ?>" target="_blank" rel="noopener"
-         class="btn btn-secondary" style="font-size:12px;padding:5px 12px">▶ Referência</a>
+         class="btn btn-secondary" style="font-size:12px;padding:5px 12px;display:inline-flex;align-items:center;gap:5px">
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#FF0000" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4L15.8 12z"/></svg>
+        Referência
+      </a>
     <?php endif; ?>
     <?php if ($res['materials_url']): ?>
       <a href="<?= htmlspecialchars($res['materials_url']) ?>" target="_blank" rel="noopener"
