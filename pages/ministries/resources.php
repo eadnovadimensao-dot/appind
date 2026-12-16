@@ -334,7 +334,7 @@ Grande     é o Senhor</div>
                       <span class="badge badge-green" style="font-size:10px" title="Ainda não foi usada em <?= SONG_NEW_USE_THRESHOLD ?> cultos">✨ Nova</span>
                     <?php endif; ?>
                     <?php if ($r['type'] === 'song' && !$r['chord_sheet_text']): ?>
-                      <span class="badge badge-amber" style="font-size:10px" title="Essa música ainda não tem cifra cadastrada aqui">🎸 sem cifra</span>
+                      <span class="badge badge-red" style="font-size:10px" title="Essa música ainda não tem cifra cadastrada aqui">🎸 sem cifra</span>
                     <?php endif; ?>
                     <?php if ($r['key_tone']): ?>
                       <span class="badge badge-gray" style="font-size:10px">Tom: <?= htmlspecialchars($r['key_tone']) ?></span>
