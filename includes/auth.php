@@ -1,6 +1,17 @@
 <?php
 // includes/auth.php
 if (session_status() === PHP_SESSION_NONE) {
+    // O cPanel varre /var/cpanel/php/sessions/* e apaga sessão parada há só
+    // session.gc_maxlifetime (1440s = 24min neste host) — bem menos que as 2h
+    // que auth_check() abaixo pretende dar. Guardando os arquivos numa pasta
+    // própria, fora dessa varredura, quem decide quando expira é só o app.
+    $sessionDir = __DIR__ . '/../../nd_sessions';
+    if (!is_dir($sessionDir)) @mkdir($sessionDir, 0700, true);
+    if (is_dir($sessionDir) && is_writable($sessionDir)) {
+        session_save_path($sessionDir);
+    }
+    ini_set('session.gc_maxlifetime', '28800'); // 8h de folga sobre o timeout de 2h abaixo
+
     session_set_cookie_params([
         'lifetime' => 0,
         'path'     => '/',
